@@ -17,6 +17,15 @@ def main():
     if not 0 < alpha <= 1:
         raise ValueError("Density mixing requires 0 < alpha <= 1 to be valid.")
 
+    # Perform SCF
+    SCF(r_max, N, Z, alpha, max_iterations, max_energy_change, max_dens_des)
+
+
+def SCF(r_max, N, Z, alpha, max_iterations, max_energy_change, max_dens_des):
+    """
+    Performs SCF procedure
+    """
+
     # Define grid
     r = np.linspace(0.0, r_max, N + 2)  # Create each r-value
     dr = r[1] - r[0]                    # Spacing between r
@@ -51,19 +60,23 @@ def main():
         u_out = x[:, 0] / np.sqrt(dr)
         p_out = u_out**2
 
+        # Calculate discrepancy
         density_discrepancy = dr * np.sum(np.abs(p_out - p_r))
 
-        # Coulomb potential V_J(r) from new density
-        vj_new = dr * (K @ p_out)
-        # Coulomb integral J (a single number)
-        J = dr * np.sum(p_out * vj_new)
+        # Compute new vj
+        vj_out = dr * (K @ p_out)
 
-        h = epsilon - dr * np.sum(p_out * vj_input)   # <u|h|u>
-        E = 2*h + J
+        # Determine h and j on a grid
+        h = dr * (np.dot(diag, p_out)
+                  + 2 * np.dot(offdiag * u_out[:-1], u_out[1:]))
+        J = dr * np.dot(p_out, vj_out)
+        E = 2 * h + J
 
+        # Calculate new density matrix as linear combination
         p_new = (1-alpha) * p_r + alpha * p_out
         p_r = p_new
 
+        # Store energy and compute energy change
         energy[1] = E
         energy_change = np.abs(energy[1] - energy[0])
         energy[0] = E
@@ -71,6 +84,7 @@ def main():
         print(
             f'{iteration:5d} {E:17.10f} {energy_change:17.3e} {density_discrepancy:11.3e}')
 
+        # Compute if converge meets criteria
         if energy_change < max_energy_change and density_discrepancy < max_dens_des:
             break
     else:
