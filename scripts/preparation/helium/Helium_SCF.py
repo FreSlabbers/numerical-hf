@@ -21,6 +21,14 @@ def main():
     SCF(r_max, N, Z, alpha, max_iterations, max_energy_change, max_dens_des)
 
 
+def normalize(u, dr):
+    """
+    Returns u normalized so that dr * sum(u**2) = 1,
+    assuming u = 0 at both boundaries.
+    """
+    return u / np.sqrt(dr * np.sum(u**2))
+
+
 def SCF(r_max, N, Z, alpha, max_iterations, max_energy_change, max_dens_des):
     """
     Performs SCF procedure
@@ -98,14 +106,6 @@ def SCF(r_max, N, Z, alpha, max_iterations, max_energy_change, max_dens_des):
     print(f"Orbital energy = {epsilon:.10f} Ht")
     print(f'Total energy: {E:.10f} Eh')
     print(f'Output orbital norm: {dr * np.sum(p_out):.12f}')
-
-
-def normalize(u, dr):
-    """
-    Returns u normalized so that dr * sum(u**2) = 1,
-    assuming u = 0 at both boundaries.
-    """
-    return u / np.sqrt(dr * np.sum(u**2))
 
 
 if __name__ == "__main__":
